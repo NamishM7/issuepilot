@@ -2,17 +2,26 @@
 from uuid import UUID, uuid4
 from datetime import datetime
 
-from sqlalchemy import String, Text, JSON, DateTime, Uuid, func
+from sqlalchemy import (
+    String,
+    Text,
+    JSON,
+    DateTime,
+    Uuid,
+    BigInteger,
+    Integer,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
 
 
 class Issue(Base):
-    
+
     __tablename__ = "issues"
 
-    # Primary key
+    # Internal primary key
     id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         primary_key=True,
@@ -49,6 +58,19 @@ class Issue(Base):
         String(20),
         default="open",
         nullable=False
+    )
+
+    # Original GitHub issue ID (unique external identifier)
+    github_issue_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+        unique=True
+    )
+
+    # GitHub issue number, e.g. #1
+    github_issue_number: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
     )
 
     # Creation timestamp

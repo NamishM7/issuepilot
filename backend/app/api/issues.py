@@ -1,11 +1,15 @@
-
-from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from uuid import UUID
-
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from typing import Literal
 from app.database.connection import get_db
 
-from app.schemas.issue import IssueCreate, IssueResponse, IssueUpdate
+from app.schemas.issue import (
+    IssueCreate,
+    IssueResponse,
+    IssueUpdate,
+    IssueListResponse
+)
 
 from app.services.issue_service import (
     create_issue,
@@ -36,13 +40,40 @@ def create_new_issue(
     return create_issue(db, issue)
 
 
-# Retrieve all issues
-@router.get("/", response_model=list[IssueResponse])
+
+# Retrieve issues with pagination, filtering and sorting
+
+@router.get("/", response_model=IssueListResponse)
 def retrieve_all_issues(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+
+    state: Literal["open", "closed"] | None = None,
+
+    search: str | None = Query(default=None, min_length=1),
+    
+
+    repository: str | None = Query(default=None, min_length=1),
+
+    sort_by: Literal["created_at", "title"] = "created_at",
+
+    order: Literal["asc", "desc"] = "desc",
+
     db: Session = Depends(get_db)
 ):
 
-    return get_all_issues(db)
+    return get_all_issues(
+        db=db,
+        skip=skip,
+        limit=limit,
+        state=state,
+        search=search,
+        repository=repository,
+        sort_by=sort_by,
+        order=order
+    )
+
+
 
 
 # Retrieve a specific issue

@@ -48,3 +48,11 @@ class IssueUpdate(BaseModel):
     labels: list[str] | None = None
 
     state: Literal["open", "closed"] | None = None
+
+
+
+class IssueListResponse(BaseModel):
+    total: int
+    skip: int
+    limit: int
+    issues: list[IssueResponse]
