@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.api.issues import router as issues_router
 from app.api.github import router as github_router
+from app.api.analytics import router as analytics_router
 
 # fastapi application
 app = FastAPI(title="IssuePilot", 
@@ -13,6 +14,12 @@ app.include_router(
     prefix="/api/v1",
     tags=["GitHub Integration"]
 )
+app.include_router(
+    analytics_router,
+    prefix="/api/v1/analytics",
+    tags=["Analytics"]
+)
+
 # root endpoint
 @app.get("/")
 def root():
