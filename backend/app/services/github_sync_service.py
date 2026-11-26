@@ -46,7 +46,9 @@ def sync_github_issues(
                 existing_issue.labels = labels
                 existing_issue.state = github_issue["state"]
                 existing_issue.github_issue_number = github_issue["number"]
-
+                existing_issue.github_updated_at = datetime.fromisoformat(
+                    github_issue["updated_at"].replace("Z", "+00:00")
+                )
                 updated_count += 1
 
             else:
@@ -64,6 +66,9 @@ def sync_github_issues(
                     github_issue_id=github_id,
                     github_issue_number=github_issue["number"],
                     created_at=created_at,
+                    github_updated_at=datetime.fromisoformat(
+                        github_issue["updated_at"].replace("Z", "+00:00")
+                    ),
                 )
 
                 db.add(new_issue)

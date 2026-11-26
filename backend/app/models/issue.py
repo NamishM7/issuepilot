@@ -73,6 +73,11 @@ class Issue(Base):
         nullable=True
     )
 
+    github_updated_at: Mapped[datetime | None] = mapped_column(
+    DateTime(timezone=True),
+    nullable=True
+)
+
     # Creation timestamp
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
